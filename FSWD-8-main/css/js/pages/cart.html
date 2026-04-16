@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart — LUXE</title>
+    <link rel="stylesheet" href="../css/main.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <a href="../index.html" class="nav-logo">LUXE</a>
+        <ul class="nav-links">
+            <li><a href="../index.html">Home</a></li>
+            <li><a href="shop.html">Shop</a></li>
+            <li><a href="cart.html" class="active">Cart <span class="cart-count" id="cartCount">0</span></a></li>
+        </ul>
+        <div class="nav-actions">
+            <span id="authLink"><a href="login.html" class="btn-outline">Sign In</a></span>
+            <span id="userGreeting" class="user-greeting hidden"></span>
+            <button id="logoutBtn" class="btn-outline hidden" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="cart-page">
+        <h1>Your Cart</h1>
+        <div id="cartContent"></div>
+    </div>
+
+    <!-- ── PAYMENT MODAL ── -->
+    <div class="modal-overlay hidden" id="paymentModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="paymentContent">
+                <h3>Secure Checkout</h3>
+                <p class="subtitle">Your order total: <strong id="modalTotal" style="color:var(--gold)"></strong></p>
+                <div class="card-icons">
+                    <span class="card-icon">VISA</span>
+                    <span class="card-icon">MC</span>
+                    <span class="card-icon">AMEX</span>
+                    <span class="card-icon">PayPal</span>
+                </div>
+
+                <!-- Shipping -->
+                <div style="margin-bottom:18px">
+                    <p
+                        style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:12px">
+                        Shipping Address</p>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="shipName" placeholder="Jane Doe" />
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <input type="text" id="shipAddress" placeholder="123 Mayfair Lane" />
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City</label>
+                            <input type="text" id="shipCity" placeholder="London" />
+                        </div>
+                        <div class="form-group">
+                            <label>Postcode</label>
+                            <input type="text" id="shipZip" placeholder="W1K 1AA" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Details -->
+                <p
+                    style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-bottom:12px">
+                    Payment Details</p>
+                <div class="form-group">
+                    <label>Card Number</label>
+                    <input type="text" id="cardNum" placeholder="1234 5678 9012 3456" maxlength="19"
+                        oninput="formatCard(this)" />
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Expiry</label>
+                        <input type="text" id="cardExp" placeholder="MM / YY" maxlength="7"
+                            oninput="formatExpiry(this)" />
+                    </div>
+                    <div class="form-group">
+                        <label>CVV</label>
+                        <input type="text" id="cardCvv" placeholder="•••" maxlength="4" />
+                    </div>
+                </div>
+                <div id="payError"></div>
+                <button class="btn-primary pay-btn" onclick="processPayment()">
+                    Pay <span id="payBtnTotal"></span>
+                </button>
+                <p class="secure-note"><span>🔒</span> Payments are encrypted and secure.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer" style="margin-top:60px">
+        <div class="footer-bottom">© 2026 LUXE Store</div>
+    </footer>
+
+    <script src="../js/data.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/cart.js"></script>
+    <script src="../js/main.js"></script>
+    <script>
+        function renderCart() {
+            const content = document.getElementById('cartContent');
+            const items = Cart.getCart();
+            const total = Cart.getTotal();
+
+            if (items.length === 0) {
+                content.innerHTML = `
+          <div class="empty-cart">
+            <div class="big-icon">🛒</div>
+            <p>Your cart is empty</p>
+            <a href="shop.html" class="btn-primary">Continue Shopping</a>
+          </div>`;
+                return;
+            }
+
+            const shipping = total > 500 ? 0 : 12.99;
+            const tax = +(total * 0.08).toFixed(2);
+            const grand = +(total + shipping + tax).toFixed(2);
+
+            content.innerHTML = `
+        <div class="cart-layout">
+          <div class="cart-items" id="cartItemsList"></div>
+          <div class="order-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span class="label">Subtotal</span><span class="val">$${total.toFixed(2)}</span></div>
+            <div class="summary-row"><span class="label">Shipping</span><span class="val">${shipping === 0 ? '<span style="color:var(--green)">Free</span>' : '$' + shipping}</span></div>
+            <div class="summary-row"><span class="label">Tax (8%)</span><span class="val">$${tax}</span></div>
+            <hr class="summary-divider"/>
+            <div class="summary-total">
+              <span class="label">Total</span>
+              <span class="val">$${grand.toFixed(2)}</span>
+            </div>
+            ${total > 0 && total <= 500 ? '<p style="font-size:0.76rem;color:var(--muted);margin-top:10px">Add $' + (500 - total).toFixed(2) + ' more for free shipping.</p>' : ''}
+            <button class="btn-primary checkout-btn" onclick="openCheckout(${grand})">Proceed to Checkout</button>
+            <button class="btn-danger" style="width:100%;margin-top:10px" onclick="clearCart()">Clear Cart</button>
+          </div>
+        </div>`;
+
+            const list = document.getElementById('cartItemsList');
+            items.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'cart-item';
+                el.innerHTML = `
+          <div class="cart-item-img">${item.emoji}</div>
+          <div>
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-cat">${item.category}</div>
+            <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+          <button class="remove-btn" onclick="removeItem(${item.id})" title="Remove">×</button>`;
+                list.appendChild(el);
+            });
+        }
+
+        function changeQty(id, delta) {
+            Cart.updateQty(id, delta);
+            renderCart();
+        }
+
+        function removeItem(id) {
+            Cart.removeItem(id);
+            renderCart();
+            showToast('Item removed.');
+        }
+
+        function clearCart() {
+            Cart.clearCart();
+            renderCart();
+            showToast('Cart cleared.');
+        }
+
+        function openCheckout(total) {
+            if (!Auth.isLoggedIn()) {
+                showToast('Please sign in to checkout.');
+                setTimeout(() => location.href = 'login.html', 900);
+                return;
+            }
+            const session = Auth.getSession();
+            document.getElementById('shipName').value = session.name || '';
+            document.getElementById('modalTotal').textContent = '$' + total.toFixed(2);
+            document.getElementById('payBtnTotal').textContent = '$' + total.toFixed(2);
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function formatCard(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 16);
+            el.value = v.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function formatExpiry(el) {
+            let v = el.value.replace(/\D/g, '').substring(0, 4);
+            if (v.length >= 2) v = v.slice(0, 2) + ' / ' + v.slice(2);
+            el.value = v;
+        }
+
+        function processPayment() {
+            const name = document.getElementById('shipName').value.trim();
+            const address = document.getElementById('shipAddress').value.trim();
+            const city = document.getElementById('shipCity').value.trim();
+            const zip = document.getElementById('shipZip').value.trim();
+            const cardNum = document.getElementById('cardNum').value.replace(/\s/g, '');
+            const cardExp = document.getElementById('cardExp').value.trim();
+            const cardCvv = document.getElementById('cardCvv').value.trim();
+            const errEl = document.getElementById('payError');
+
+            if (!name || !address || !city || !zip) {
+                errEl.innerHTML = '<div class="auth-error" style="margin-top:10px">Please fill in shipping details.</div>'; return;
+            }
+            if (cardNum.length < 16) {
+                errEl.innerHTML = '<div class="auth-error" style="margin-top:10px">Enter a valid 16-digit card number.</div>'; return;
+            }
+            if (cardExp.length < 7) {
+                errEl.innerHTML = '<div class="auth-error" style="margin-top:10px">Enter a valid expiry date.</div>'; return;
+            }
+            if (cardCvv.length < 3) {
+                errEl.innerHTML = '<div class="auth-error" style="margin-top:10px">Enter a valid CVV.</div>'; return;
+            }
+
+            errEl.innerHTML = '';
+            const total = document.getElementById('modalTotal').textContent;
+
+            // Simulate payment processing
+            const payBtn = document.querySelector('.pay-btn');
+            payBtn.textContent = 'Processing…';
+            payBtn.disabled = true;
+
+            setTimeout(() => {
+                const orderId = 'LX-' + Date.now().toString(36).toUpperCase();
+                Cart.clearCart();
+                document.getElementById('paymentContent').innerHTML = `
+          <div class="order-success">
+            <div class="success-icon">✅</div>
+            <h3>Order Confirmed!</h3>
+            <p>Thank you for your purchase. Your order <strong style="color:var(--gold)">${orderId}</strong> has been placed successfully.</p>
+            <p style="margin-bottom:28px">A confirmation will be sent to <strong>${Auth.getSession().email}</strong></p>
+            <button class="btn-primary" onclick="location.href='shop.html'">Continue Shopping</button>
+          </div>`;
+                renderCart();
+            }, 1800);
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCart);
+
+        // Close modal on overlay click
+        document.getElementById('paymentModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+
+</html>

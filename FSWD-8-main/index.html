@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LUXE — Premium Store</title>
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-logo">LUXE</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="pages/shop.html">Shop</a></li>
+            <li><a href="pages/cart.html">Cart <span class="cart-count" id="cartCount">0</span></a></li>
+        </ul>
+        <div class="nav-actions">
+            <span id="authLink"><a href="pages/login.html" class="btn-outline">Sign In</a></span>
+            <span id="userGreeting" class="user-greeting hidden"></span>
+            <button id="logoutBtn" class="btn-outline hidden" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">New Collection 2026</p>
+            <h1 class="hero-title">Crafted for<br /><em>the Discerning</em></h1>
+            <p class="hero-sub">Exceptional quality. Timeless design. Delivered to your door.</p>
+            <a href="pages/shop.html" class="btn-primary">Shop Now</a>
+        </div>
+        <div class="hero-image-block">
+            <div class="hero-card">
+                <div class="hero-card-img" style="background:linear-gradient(135deg,#c9a96e,#8a6d3b)"></div>
+                <div class="hero-card-label">Featured Drop</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURED PRODUCTS -->
+    <section class="section featured">
+        <div class="section-header">
+            <h2>Featured Products</h2>
+            <a href="pages/shop.html" class="link-arrow">View all →</a>
+        </div>
+        <div class="product-grid" id="featuredGrid"></div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section class="section categories">
+        <h2 class="section-center-title">Shop by Category</h2>
+        <div class="cat-grid">
+            <div class="cat-card" style="background:linear-gradient(135deg,#1a1a2e,#16213e)"
+                onclick="location.href='pages/shop.html?cat=Electronics'">
+                <span>Electronics</span>
+            </div>
+            <div class="cat-card" style="background:linear-gradient(135deg,#2d1b69,#11998e)"
+                onclick="location.href='pages/shop.html?cat=Fashion'">
+                <span>Fashion</span>
+            </div>
+            <div class="cat-card" style="background:linear-gradient(135deg,#c94b4b,#4b134f)"
+                onclick="location.href='pages/shop.html?cat=Home'">
+                <span>Home & Living</span>
+            </div>
+            <div class="cat-card" style="background:linear-gradient(135deg,#2c3e50,#4ca1af)"
+                onclick="location.href='pages/shop.html?cat=Accessories'">
+                <span>Accessories</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <div class="footer-logo">LUXE</div>
+                <p>Premium products for premium living.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="pages/shop.html">Shop</a></li>
+                    <li><a href="pages/cart.html">Cart</a></li>
+                </ul>
+            </div>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <p>support@luxestore.com</p>
+                <p>+1 (800) 555-LUXE</p>
+            </div>
+        </div>
+        <div class="footer-bottom">© 2026 LUXE Store. All rights reserved.</div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>
